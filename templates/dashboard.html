@@ -1,0 +1,489 @@
+{% extends "base.html" %}
+
+{% set format_currency = format_currency %}
+{% set format_date = format_date %}
+
+{% block title %}Dashboard - Contract Manager Pro{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+    .chart-container {
+        position: relative;
+        height: 300px;
+        width: 100%;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mb-8 fade-in">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div>
+            <h1 class="text-4xl font-bold gradient-text">Dashboard</h1>
+            <p class="text-gray-600 mt-1">Welcome back, {{ current_user.first_name or current_user.username }}! Here's your business overview.</p>
+        </div>
+        <div class="mt-4 md:mt-0">
+            <a href="{{ url_for('create_contract') }}" class="btn-gradient inline-flex items-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                </svg>
+                New Contract
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+    <!-- Total Contracts Card -->
+    <div class="stat-card rounded-2xl p-4 card-hover fade-in" style="animation-delay: 0.1s">
+        <div class="flex items-center justify-between">
+            <div class="flex-1 min-w-0 pr-2">
+                <p class="text-gray-500 text-xs font-medium uppercase tracking-wide">Total Contracts</p>
+                <p class="text-3xl font-bold text-gray-800 mt-1 truncate">{{ stats.total_contracts }}</p>
+            </div>
+            <div class="w-10 h-10 bg-gradient-to-br from-blue-400 to-blue-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="mt-2">
+            <div class="flex items-center justify-between text-xs text-gray-500">
+                <span>Active: {{ stats.active_contracts }}</span>
+                <span>{{ "%.0f"|format((stats.active_contracts / stats.total_contracts * 100) if stats.total_contracts > 0 else 0) }}%</span>
+            </div>
+            <div class="h-1.5 bg-gray-200 rounded-full overflow-hidden mt-1">
+                <div class="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full" style="width: {{ ((stats.active_contracts / stats.total_contracts * 100) if stats.total_contracts > 0 else 0)|float }}%"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Revenue Card -->
+    <div class="stat-card rounded-2xl p-4 card-hover fade-in" style="animation-delay: 0.2s">
+        <div class="flex items-center justify-between">
+            <div class="flex-1 min-w-0 pr-2">
+                <p class="text-gray-500 text-xs font-medium uppercase tracking-wide">Total Revenue</p>
+                <p class="text-xl font-bold text-green-600 mt-1 break-words leading-tight">{{ format_currency(stats.total_revenue) }}</p>
+            </div>
+            <div class="w-10 h-10 bg-gradient-to-br from-green-400 to-green-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Total Expenses Card -->
+    <div class="stat-card rounded-2xl p-4 card-hover fade-in" style="animation-delay: 0.3s">
+        <div class="flex items-center justify-between">
+            <div class="flex-1 min-w-0 pr-2">
+                <p class="text-gray-500 text-xs font-medium uppercase tracking-wide">Total Expenses</p>
+                <p class="text-xl font-bold text-red-600 mt-1 break-words leading-tight">{{ format_currency(stats.total_expense) }}</p>
+            </div>
+            <div class="w-10 h-10 bg-gradient-to-br from-red-400 to-red-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Net Profit Card -->
+    <div class="stat-card rounded-2xl p-4 card-hover fade-in" style="animation-delay: 0.4s">
+        <div class="flex items-center justify-between">
+            <div class="flex-1 min-w-0 pr-2">
+                <p class="text-gray-500 text-xs font-medium uppercase tracking-wide">Net Profit</p>
+                <p class="text-xl font-bold text-purple-600 mt-1 break-words leading-tight">{{ format_currency(stats.total_profit) }}</p>
+            </div>
+            <div class="w-10 h-10 bg-gradient-to-br from-purple-400 to-purple-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+            </div>
+        </div>
+        <div class="mt-2">
+            <span class="text-xs text-purple-600 font-medium">Margin: {{ "%.1f"|format((stats.total_profit / stats.total_revenue * 100) if stats.total_revenue > 0 else 0) }}%</span>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Section -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Revenue vs Expenses Chart -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover fade-in" style="animation-delay: 0.5s">
+        <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Revenue vs Expenses Trend</h2>
+                    <p class="text-sm text-gray-500 mt-1">Monthly comparison over time</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="flex items-center gap-1">
+                        <div class="w-3 h-3 rounded-full bg-green-500"></div>
+                        <span class="text-xs text-gray-500">Revenue</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                        <div class="w-3 h-3 rounded-full bg-red-500"></div>
+                        <span class="text-xs text-gray-500">Expenses</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="p-6">
+            <div class="chart-container">
+                <canvas id="revenueExpenseChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profit Margin Gauge Chart -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover fade-in" style="animation-delay: 0.6s">
+        <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Profit Analysis</h2>
+                    <p class="text-sm text-gray-500 mt-1">Profit margin and distribution</p>
+                </div>
+            </div>
+        </div>
+        <div class="p-6">
+            <div class="chart-container">
+                <canvas id="profitDonutChart"></canvas>
+            </div>
+            <div class="mt-4 text-center">
+                <p class="text-sm text-gray-600">Current Profit Margin</p>
+                <p class="text-2xl font-bold {% if stats.total_profit >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                    {{ "%.1f"|format((stats.total_profit / stats.total_revenue * 100) if stats.total_revenue > 0 else 0) }}%
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Contracts and Activity -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- Recent Contracts -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover fade-in" style="animation-delay: 0.7s">
+        <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Recent Contracts</h2>
+                    <p class="text-sm text-gray-500 mt-1">Latest agreements and their performance</p>
+                </div>
+                <a href="{{ url_for('list_contracts') }}" class="text-purple-600 hover:text-purple-700 text-sm font-medium">View All →</a>
+            </div>
+        </div>
+        <div class="p-6">
+            {% if stats.recent_contracts %}
+                <div class="space-y-3">
+                    {% for contract in stats.recent_contracts %}
+                        <div class="group flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 transition-all duration-300 cursor-pointer" onclick="window.location.href='{{ url_for('view_contract', contract_id=contract.id) }}'">
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2">
+                                    <div class="w-2 h-2 rounded-full bg-green-500 flex-shrink-0"></div>
+                                    <p class="font-semibold text-gray-800 truncate">{{ contract['contract_number'] }}</p>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-1 truncate">{{ contract['client_name'] }}</p>
+                                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                                    <span class="text-xs text-gray-400">{{ format_date(contract['created_at']) }}</span>
+                                    <span class="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">{{ contract['project_count'] }} project(s)</span>
+                                </div>
+                            </div>
+                            <div class="text-right ml-4 flex-shrink-0">
+                                {% set revenue = contract['total_revenue']|float if contract['total_revenue'] else 0 %}
+                                {% set expense = contract['total_expense']|float if contract['total_expense'] else 0 %}
+                                <p class="text-lg font-bold {% if revenue - expense >= 0 %}text-green-600{% else %}text-red-600{% endif %}">
+                                    {{ format_currency(revenue - expense) }}
+                                </p>
+                                <p class="text-xs text-gray-500 mt-1">Total profit</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    <p class="text-gray-500 mt-4">No contracts yet</p>
+                    <a href="{{ url_for('create_contract') }}" class="inline-block mt-4 text-purple-600 hover:text-purple-700 font-medium">Create your first contract →</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Recent Activity -->
+    <div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover fade-in" style="animation-delay: 0.8s">
+        <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Recent Activity</h2>
+                    <p class="text-sm text-gray-500 mt-1">Latest system actions and updates</p>
+                </div>
+                <div class="w-8 h-8 bg-gray-100 rounded-lg flex items-center justify-center">
+                    <svg class="w-4 h-4 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+        </div>
+        <div class="p-6">
+            {% if recent_activity %}
+                <div class="space-y-4">
+                    {% for activity in recent_activity %}
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-blue-400 to-blue-600 flex items-center justify-center flex-shrink-0">
+                                <span class="text-xs text-white font-bold">{{ activity['username'][0]|upper }}</span>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm">
+                                    <span class="font-semibold text-gray-800">{{ activity['username'] }}</span>
+                                    <span class="text-gray-600"> {{ activity['action'] }}</span>
+                                    <span class="text-gray-500"> {{ activity['table_name'] }}</span>
+                                </p>
+                                <p class="text-xs text-gray-400 mt-1">{{ format_date(activity['created_at']) }}</p>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <svg class="w-16 h-16 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    <p class="text-gray-500 mt-4">No recent activity</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Recent Transactions -->
+<div class="bg-white rounded-2xl shadow-lg overflow-hidden card-hover fade-in" style="animation-delay: 0.9s">
+    <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+        <div class="flex items-center justify-between">
+            <div>
+                <h2 class="text-xl font-bold text-gray-800">Recent Transactions</h2>
+                <p class="text-sm text-gray-500 mt-1">Latest financial movements</p>
+            </div>
+            <a href="{{ url_for('financial_transactions') }}" class="text-purple-600 hover:text-purple-700 text-sm font-medium">View All →</a>
+        </div>
+    </div>
+    <div class="p-6">
+        {% if stats.recent_transactions %}
+            <div class="space-y-3">
+                {% for trans in stats.recent_transactions %}
+                    <div class="group flex items-center justify-between p-4 bg-gray-50 rounded-xl hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 transition-all duration-300">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-2">
+                                <div class="w-2 h-2 rounded-full {% if trans['type'] == 'revenue' %}bg-green-500{% else %}bg-red-500{% endif %} flex-shrink-0"></div>
+                                <p class="font-semibold text-gray-800 truncate">{{ trans['description'] }}</p>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-1 truncate">{{ trans['project_name'] }} ({{ trans['contract_number'] }})</p>
+                            <p class="text-xs text-gray-400 mt-1">{{ format_date(trans['date']) }}</p>
+                        </div>
+                        <div class="text-right ml-4 flex-shrink-0">
+                            <p class="text-lg font-bold {% if trans['type'] == 'revenue' %}text-green-600{% else %}text-red-600{% endif %}">
+                                {{ format_currency(trans['amount']) }}
+                            </p>
+                            <span class="text-xs px-2 py-1 rounded-full {% if trans['type'] == 'revenue' %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %} font-medium">
+                                {{ trans['type']|upper }}
+                            </span>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="text-center py-12">
+                <svg class="w-16 h-16 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <p class="text-gray-500 mt-4">No transactions yet</p>
+                <p class="text-sm text-gray-400">Add revenues or expenses to get started</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    // Revenue vs Expenses Line Chart
+    const ctx1 = document.getElementById('revenueExpenseChart').getContext('2d');
+    
+    // Data from server (passed from route)
+    const months = {{ chart_data.months|tojson }};
+    const revenueData = {{ chart_data.revenue_data|tojson }};
+    const expenseData = {{ chart_data.expense_data|tojson }};
+    
+    new Chart(ctx1, {
+        type: 'line',
+        data: {
+            labels: months,
+            datasets: [
+                {
+                    label: 'Revenue',
+                    data: revenueData,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#10b981',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                },
+                {
+                    label: 'Expenses',
+                    data: expenseData,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#ef4444',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                    labels: {
+                        usePointStyle: true,
+                        boxWidth: 10
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.dataset.label || '';
+                            let value = context.raw;
+                            return `${label}: $${value.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value.toLocaleString();
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Profit Donut Chart
+    const ctx2 = document.getElementById('profitDonutChart').getContext('2d');
+    
+    const totalRevenue = {{ stats.total_revenue }};
+    const totalExpense = {{ stats.total_expense }};
+    const netProfit = totalRevenue - totalExpense;
+    
+    new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+            labels: ['Revenue', 'Expenses', 'Net Profit'],
+            datasets: [{
+                data: [totalRevenue, totalExpense, netProfit > 0 ? netProfit : 0],
+                backgroundColor: [
+                    'rgba(16, 185, 129, 0.8)',
+                    'rgba(239, 68, 68, 0.8)',
+                    'rgba(139, 92, 246, 0.8)'
+                ],
+                borderColor: [
+                    '#10b981',
+                    '#ef4444',
+                    '#8b5cf6'
+                ],
+                borderWidth: 2,
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        boxWidth: 10
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            let label = context.label || '';
+                            let value = context.raw;
+                            let total = context.dataset.data.reduce((a, b) => a + b, 0);
+                            let percentage = ((value / total) * 100).toFixed(1);
+                            return `${label}: $${value.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${percentage}%)`;
+                        }
+                    }
+                }
+            },
+            cutout: '60%'
+        }
+    });
+</script>
+
+<style>
+    .fade-in {
+        animation: fadeIn 0.6s ease-out forwards;
+        opacity: 0;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .stat-card {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 20px 25px -12px rgba(0, 0, 0, 0.15);
+    }
+    
+    .card-hover {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    .card-hover:hover {
+        transform: translateY(-2px);
+    }
+    
+    /* Prevent text overflow */
+    .break-words {
+        word-break: break-word;
+        overflow-wrap: break-word;
+    }
+    
+    .truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,543 @@
+{% extends "base.html" %}
+
+{% block title %}{% if project %}Project Details{% else %}New Project{% endif %} - Contract Manager Pro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header Section -->
+    <div class="mb-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div>
+                <a href="{{ url_for('view_contract', contract_id=project.contract_id if project else contract.id) }}" class="text-purple-600 hover:text-purple-700 inline-flex items-center gap-2 transition-all duration-300 hover:translate-x-[-4px]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to Contract
+                </a>
+                <h1 class="text-4xl font-bold gradient-text mt-2">
+                    {% if project %}
+                        {% if is_view %}Project Details{% else %}Edit Project{% endif %}
+                    {% else %}
+                        Create New Project
+                    {% endif %}
+                </h1>
+                <p class="text-gray-600 mt-1">
+                    {% if project %}
+                        Manage project information and track financial transactions
+                    {% else %}
+                        Add a new project to this contract
+                    {% endif %}
+                </p>
+            </div>
+            {% if project and is_view %}
+            <div class="mt-4 md:mt-0">
+                <a href="{{ url_for('edit_project', project_id=project.id) }}" class="btn-gradient inline-flex items-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                    </svg>
+                    Edit Project
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Project Form/View Card -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-8">
+        <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+            <h2 class="text-xl font-bold text-gray-800">Project Information</h2>
+            <p class="text-sm text-gray-500 mt-1">Project details and budget information</p>
+        </div>
+        
+        <div class="p-6">
+            <form method="POST" action="{% if project and not is_view %}{{ url_for('edit_project', project_id=project.id) }}{% else %}{{ url_for('create_project', contract_id=contract.id if contract else project.contract_id) }}{% endif %}">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            Project Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="project_name" required 
+                               value="{{ project.project_name if project else '' }}"
+                               {% if is_view %}disabled{% endif %}
+                               class="form-input w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                    </div>
+                    
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-semibold mb-2">Description</label>
+                        <textarea name="description" rows="3" 
+                                  {% if is_view %}disabled{% endif %}
+                                  class="form-textarea w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}"
+                                  placeholder="Describe the project scope, deliverables, and objectives...">{{ project.description if project else '' }}</textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Planned Budget</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-gray-400 font-semibold">$</span>
+                            </div>
+                            <input type="number" step="0.01" name="planned_budget" 
+                                   value="{{ project.planned_budget if project else '0' }}"
+                                   {% if is_view %}disabled{% endif %}
+                                   class="form-input w-full pl-8 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Status</label>
+                        <select name="status" {% if is_view %}disabled{% endif %} class="form-select w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                            {% for status in project_statuses %}
+                            <option value="{{ status.name }}" {% if project and project.status == status.name %}selected{% endif %}>
+                                {{ status.name|replace('_', ' ')|title }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Start Date</label>
+                        <input type="date" name="start_date" 
+                               value="{{ project.start_date if project else '' }}"
+                               {% if is_view %}disabled{% endif %}
+                               class="form-input w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">End Date</label>
+                        <input type="date" name="end_date" 
+                               value="{{ project.end_date if project else '' }}"
+                               {% if is_view %}disabled{% endif %}
+                               class="form-input w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                    </div>
+                </div>
+                
+                {% if not is_view %}
+                <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                    <button type="submit" class="btn-gradient inline-flex items-center justify-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        {% if project %}Update Project{% else %}Create Project{% endif %}
+                    </button>
+                    <a href="{{ url_for('view_contract', contract_id=contract.id if contract else project.contract_id) }}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-all duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        Cancel
+                    </a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Financial Management Section -->
+    {% if project and is_view %}
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Revenues Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b bg-gradient-to-r from-green-50 to-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold text-green-600">Revenues</h2>
+                        <p class="text-sm text-gray-500 mt-1">Income received for this project</p>
+                    </div>
+                    <button onclick="showRevenueForm()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg">
+                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        Add Revenue
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="max-h-96 overflow-y-auto space-y-3">
+                    {% if financials.revenues %}
+                        {% for revenue in financials.revenues %}
+                        <div class="bg-gray-50 rounded-xl p-4 hover:shadow-md transition-all duration-300">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <p class="text-lg font-bold text-green-600">{{ format_currency(revenue.amount) }}</p>
+                                    <p class="text-sm text-gray-700 mt-1">{{ revenue.description or 'No description' }}</p>
+                                    <div class="flex flex-wrap gap-2 mt-2">
+                                        <span class="text-xs text-gray-500">{{ revenue.revenue_date }}</span>
+                                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">{{ revenue.payment_method|replace('_', ' ')|title or 'N/A' }}</span>
+                                        {% if revenue.invoice_number %}
+                                        <span class="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-600">Invoice: {{ revenue.invoice_number }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 ml-4">
+                                    <a href="{{ url_for('edit_revenue', revenue_id=revenue.id) }}" class="text-blue-600 hover:text-blue-800 p-1 transition-colors duration-200" title="Edit">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_revenue', revenue_id=revenue.id) }}" 
+                                          onsubmit="return confirm('Delete this revenue entry?')" style="display: inline;">
+                                        <button type="submit" class="text-red-600 hover:text-red-800 p-1 transition-colors duration-200" title="Delete">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-8">
+                            <svg class="w-12 h-12 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <p class="text-gray-500 mt-2">No revenue recorded yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mt-4 pt-3 border-t">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-700">Total Revenue:</span>
+                        <span class="text-xl font-bold text-green-600">{{ format_currency(project.total_revenue) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Expenditures Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+            <div class="px-6 py-4 border-b bg-gradient-to-r from-red-50 to-white">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <h2 class="text-xl font-bold text-red-600">Expenditures</h2>
+                        <p class="text-sm text-gray-500 mt-1">Costs incurred for this project</p>
+                    </div>
+                    <button onclick="showExpenseForm()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-300 shadow-md hover:shadow-lg">
+                        <svg class="w-4 h-4 inline mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        Add Expense
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6">
+                <div class="max-h-96 overflow-y-auto space-y-3">
+                    {% if financials.expenditures %}
+                        {% for expense in financials.expenditures %}
+                        <div class="bg-gray-50 rounded-xl p-4 hover:shadow-md transition-all duration-300">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <p class="text-lg font-bold text-red-600">{{ format_currency(expense.amount) }}</p>
+                                    <p class="text-sm text-gray-700 mt-1">{{ expense.description }}</p>
+                                    <div class="flex flex-wrap gap-2 mt-2">
+                                        <span class="text-xs text-gray-500">{{ expense.expense_date }}</span>
+                                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-600">{{ expense.category|title or 'N/A' }}</span>
+                                        {% if expense.vendor_name %}
+                                        <span class="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-600">{{ expense.vendor_name }}</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="flex gap-2 ml-4">
+                                    <a href="{{ url_for('edit_expenditure', expenditure_id=expense.id) }}" class="text-blue-600 hover:text-blue-800 p-1 transition-colors duration-200" title="Edit">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                        </svg>
+                                    </a>
+                                    <form method="POST" action="{{ url_for('delete_expenditure', expenditure_id=expense.id) }}" 
+                                          onsubmit="return confirm('Delete this expense entry?')" style="display: inline;">
+                                        <button type="submit" class="text-red-600 hover:text-red-800 p-1 transition-colors duration-200" title="Delete">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-8">
+                            <svg class="w-12 h-12 mx-auto text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <p class="text-gray-500 mt-2">No expenses recorded yet</p>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="mt-4 pt-3 border-t">
+                    <div class="flex justify-between items-center">
+                        <span class="font-bold text-gray-700">Total Expenses:</span>
+                        <span class="text-xl font-bold text-red-600">{{ format_currency(project.total_expense) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Project Summary Card -->
+    <div class="mt-8 bg-gradient-to-r from-purple-50 to-blue-50 rounded-2xl shadow-lg overflow-hidden">
+        <div class="px-6 py-4 border-b bg-white bg-opacity-50">
+            <h2 class="text-xl font-bold text-gray-800">Project Financial Summary</h2>
+        </div>
+        <div class="p-6">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="text-center p-6 bg-white rounded-xl shadow-md">
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-600 text-sm">Total Revenue</p>
+                    <p class="text-2xl font-bold text-green-600 mt-1">{{ format_currency(project.total_revenue) }}</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-md">
+                    <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-600 text-sm">Total Expenses</p>
+                    <p class="text-2xl font-bold text-red-600 mt-1">{{ format_currency(project.total_expense) }}</p>
+                </div>
+                <div class="text-center p-6 bg-white rounded-xl shadow-md">
+                    <div class="w-12 h-12 {% if project.profit >= 0 %}bg-green-100{% else %}bg-red-100{% endif %} rounded-full flex items-center justify-center mx-auto mb-3">
+                        <svg class="w-6 h-6 {% if project.profit >= 0 %}text-green-600{% else %}text-red-600{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-600 text-sm">Net Profit</p>
+                    <p class="text-2xl font-bold {% if project.profit >= 0 %}text-green-600{% else %}text-red-600{% endif %} mt-1">
+                        {{ format_currency(project.profit) }}
+                    </p>
+                    <p class="text-xs text-gray-500 mt-1">
+                        Margin: {{ "%.1f"|format((project.profit / project.total_revenue * 100) if project.total_revenue > 0 else 0) }}%
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Revenue Modal (keep your existing modal content but add styling) -->
+    <div id="revenueModal" style="display:none;" class="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-2xl w-full max-h-screen overflow-y-auto animate-fade-in-up">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b">
+                <h3 class="text-2xl font-bold gradient-text">Add Revenue</h3>
+                <button onclick="hideRevenueForm()" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form method="POST" action="{{ url_for('add_revenue', project_id=project.id) }}">
+                <!-- Keep your existing form fields here -->
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1">Amount *</label>
+                        <input type="number" step="0.01" name="amount" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1">Date *</label>
+                        <input type="date" name="revenue_date" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1">Description *</label>
+                        <input type="text" name="description" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                    </div>
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-1">Payment Method *</label>
+                        <select name="payment_method" id="payment_method" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200" onchange="togglePaymentFields()">
+                            <option value="">Select Payment Method</option>
+                            {% for method in payment_methods %}
+                            <option value="{{ method.name }}">{{ method.name|replace('_', ' ')|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div id="bank_fields" style="display:none;" class="border-t pt-4">
+                        <h4 class="font-semibold text-gray-700 mb-3">Bank Transfer Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div><label class="block text-gray-700 text-sm mb-1">Bank Name</label><input type="text" name="bank_name" class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div><label class="block text-gray-700 text-sm mb-1">Account Number</label><input type="text" name="account_number" class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div><label class="block text-gray-700 text-sm mb-1">Transaction Reference</label><input type="text" name="transaction_reference" class="w-full px-3 py-2 border rounded-lg"></div>
+                        </div>
+                    </div>
+                    <div id="check_fields" style="display:none;" class="border-t pt-4">
+                        <h4 class="font-semibold text-gray-700 mb-3">Check Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div><label class="block text-gray-700 text-sm mb-1">Check Number</label><input type="text" name="check_number" class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div><label class="block text-gray-700 text-sm mb-1">Check Date</label><input type="date" name="check_date" class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div><label class="block text-gray-700 text-sm mb-1">Issuing Bank</label><input type="text" name="issuing_bank" class="w-full px-3 py-2 border rounded-lg"></div>
+                        </div>
+                    </div>
+                    <div id="mobile_fields" style="display:none;" class="border-t pt-4">
+                        <h4 class="font-semibold text-gray-700 mb-3">Mobile Money Details</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            <div><label class="block text-gray-700 text-sm mb-1">Provider</label><input type="text" name="mobile_provider" class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div><label class="block text-gray-700 text-sm mb-1">Mobile Number</label><input type="tel" name="mobile_number" class="w-full px-3 py-2 border rounded-lg"></div>
+                            <div><label class="block text-gray-700 text-sm mb-1">Transaction ID</label><input type="text" name="mobile_transaction_id" class="w-full px-3 py-2 border rounded-lg"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6 flex gap-3">
+                    <button type="submit" class="btn-gradient flex-1 inline-flex items-center justify-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Save Revenue
+                    </button>
+                    <button type="button" onclick="hideRevenueForm()" class="flex-1 inline-flex items-center justify-center px-6 py-3 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-all duration-300">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Expense Modal -->
+    <div id="expenseModal" style="display:none;" class="fixed inset-0 bg-black bg-opacity-60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl p-6 max-w-2xl w-full max-h-screen overflow-y-auto animate-fade-in-up">
+            <div class="flex justify-between items-center mb-4 pb-3 border-b">
+                <h3 class="text-2xl font-bold gradient-text">Add Expense</h3>
+                <button onclick="hideExpenseForm()" class="text-gray-400 hover:text-gray-600 transition-colors duration-200">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            <form method="POST" action="{{ url_for('add_expense', project_id=project.id) }}">
+                <div class="space-y-4">
+                    <div><label class="block text-gray-700 font-semibold mb-1">Amount *</label><input type="number" step="0.01" name="amount" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"></div>
+                    <div><label class="block text-gray-700 font-semibold mb-1">Date *</label><input type="date" name="expense_date" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"></div>
+                    <div><label class="block text-gray-700 font-semibold mb-1">Description *</label><input type="text" name="description" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"></div>
+                    <div><label class="block text-gray-700 font-semibold mb-1">Category</label>
+                        <select name="category" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                            <option value="">Select Category</option>
+                            {% for cat in expense_categories %}
+                            <option value="{{ cat.name }}">{{ cat.name|capitalize }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div><label class="block text-gray-700 font-semibold mb-1">Payment Method *</label>
+                        <select name="payment_method" required class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200">
+                            <option value="">Select Payment Method</option>
+                            {% for method in payment_methods %}
+                            <option value="{{ method.name }}">{{ method.name|replace('_', ' ')|title }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div><label class="block text-gray-700 font-semibold mb-1">Vendor Name</label><input type="text" name="vendor_name" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"></div>
+                    <div><label class="block text-gray-700 font-semibold mb-1">Receipt Reference</label><input type="text" name="receipt_ref" placeholder="Receipt number or reference" class="w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200"></div>
+                </div>
+                <div class="mt-6 flex gap-3">
+                    <button type="submit" class="btn-gradient flex-1 inline-flex items-center justify-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        Save Expense
+                    </button>
+                    <button type="button" onclick="hideExpenseForm()" class="flex-1 inline-flex items-center justify-center px-6 py-3 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-all duration-300">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .animate-fade-in-up {
+        animation: fadeInUp 0.3s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .btn-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.4);
+    }
+    
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+        outline: none;
+    }
+</style>
+
+<script>
+    function showRevenueForm() {
+        document.getElementById('revenueModal').style.display = 'flex';
+        togglePaymentFields();
+        
+        // Fetch next invoice number preview
+        fetch('/api/next-invoice-number')
+            .then(response => response.json())
+            .then(data => {
+                const previewSpan = document.getElementById('nextInvoicePreview');
+                if (previewSpan) previewSpan.textContent = data.invoice_number;
+            })
+            .catch(() => {
+                const previewSpan = document.getElementById('nextInvoicePreview');
+                if (previewSpan) previewSpan.textContent = 'INV-2024-00001';
+            });
+    }
+
+    function hideRevenueForm() {
+        document.getElementById('revenueModal').style.display = 'none';
+    }
+
+    function showExpenseForm() {
+        document.getElementById('expenseModal').style.display = 'flex';
+    }
+
+    function hideExpenseForm() {
+        document.getElementById('expenseModal').style.display = 'none';
+    }
+
+    function togglePaymentFields() {
+        const paymentMethod = document.getElementById('payment_method').value;
+        
+        document.getElementById('bank_fields').style.display = 'none';
+        document.getElementById('check_fields').style.display = 'none';
+        document.getElementById('mobile_fields').style.display = 'none';
+        
+        if (paymentMethod === 'bank_transfer') {
+            document.getElementById('bank_fields').style.display = 'block';
+        } else if (paymentMethod === 'check') {
+            document.getElementById('check_fields').style.display = 'block';
+        } else if (paymentMethod === 'mobile_money') {
+            document.getElementById('mobile_fields').style.display = 'block';
+        }
+    }
+</script>
+{% endblock %}

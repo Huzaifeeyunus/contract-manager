@@ -1,0 +1,274 @@
+<div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+    <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+        <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+            <h2 class="text-xl font-bold text-gray-800">Financial Summary</h2>
+        </div>
+        <p class="text-sm text-gray-500 mt-1 ml-7">Overview of your financial performance</p>
+    </div>
+    
+    <!-- ============ KEY BUSINESS STATISTICS WITH CLICKABLE LINKS ============ -->
+    <div class="p-6 border-b border-gray-200">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Total Contracts - Clickable -->
+            <a href="{{ url_for('list_contracts') }}" class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-4 text-center hover:shadow-md transition-all duration-300 group cursor-pointer block">
+                <div class="w-10 h-10 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-lg flex items-center justify-center mx-auto mb-2 shadow-md group-hover:scale-110 transition-transform duration-300">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ stats.total_contracts }}</p>
+                <p class="text-xs text-gray-500 font-medium">Total Contracts</p>
+                <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full" style="width: '{{ (stats.active_contracts / stats.total_contracts * 100) if stats.total_contracts > 0 else 0 }}%'"></div>
+                </div>
+                <p class="text-xs text-green-600 mt-2">Active: {{ stats.active_contracts }}</p>
+                <p class="text-xs text-blue-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">Click to view →</p>
+            </a>
+            
+            <!-- Total Projects - Clickable -->
+            <a href="{{ url_for('list_all_projects') }}" class="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-4 text-center hover:shadow-md transition-all duration-300 group cursor-pointer block">
+                <div class="w-10 h-10 bg-gradient-to-br from-green-500 to-emerald-600 rounded-lg flex items-center justify-center mx-auto mb-2 shadow-md group-hover:scale-110 transition-transform duration-300">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ stats.total_projects }}</p>
+                <p class="text-xs text-gray-500 font-medium">Total Projects</p>
+                <div class="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-green-500 to-emerald-600 rounded-full" style="width: '{{ stats.completion_rate }}%'"></div>
+                </div>
+                <p class="text-xs text-green-600 mt-2">Completion: {{ stats.completion_rate }}%</p>
+                <p class="text-xs text-green-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">Click to view →</p>
+            </a>
+            
+            <!-- Completed Projects - Clickable (filtered to show only completed) -->
+            <a href="{{ url_for('list_all_projects') }}?status=completed" class="bg-gradient-to-br from-teal-50 to-cyan-50 rounded-xl p-4 text-center hover:shadow-md transition-all duration-300 group cursor-pointer block">
+                <div class="w-10 h-10 bg-gradient-to-br from-teal-500 to-cyan-600 rounded-lg flex items-center justify-center mx-auto mb-2 shadow-md group-hover:scale-110 transition-transform duration-300">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ (stats.total_projects * stats.completion_rate / 100)|int if stats.total_projects > 0 else 0 }}</p>
+                <p class="text-xs text-gray-500 font-medium">Completed Projects</p>
+                <p class="text-xs text-gray-400 mt-2">{{ stats.total_projects - (stats.total_projects * stats.completion_rate / 100)|int if stats.total_projects > 0 else 0 }} remaining</p>
+                <p class="text-xs text-teal-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">Click to view →</p>
+            </a>
+            
+            <!-- Unique Clients - Clickable -->
+            <a href="{{ url_for('list_contracts') }}" class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-xl p-4 text-center hover:shadow-md transition-all duration-300 group cursor-pointer block">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-lg flex items-center justify-center mx-auto mb-2 shadow-md group-hover:scale-110 transition-transform duration-300">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                </div>
+                <p class="text-2xl font-bold text-gray-800">{{ stats.unique_clients|default(stats.total_contracts) }}</p>
+                <p class="text-xs text-gray-500 font-medium">Unique Clients</p>
+                <p class="text-xs text-gray-400 mt-2">Active relationships</p>
+                <p class="text-xs text-purple-500 mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">Click to view →</p>
+            </a>
+        </div>
+    </div>
+    
+    <!-- ============ TOP PROJECTS SECTION ============ -->
+    <div class="px-6 pt-4 pb-2">
+        <div class="flex items-center gap-2 mb-3">
+            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+            </svg>
+            <h3 class="font-bold text-gray-800">Top 10 Most Profitable Projects</h3>
+            <span class="text-xs text-gray-400">Highest profit margin first</span>
+        </div>
+        <div class="overflow-x-auto mb-4">
+            <table class="min-w-full bg-gray-50 rounded-xl overflow-hidden">
+                <thead class="bg-gradient-to-r from-gray-100 to-gray-50">
+                    <tr>
+                        <th class="px-4 py-2 text-left text-xs font-semibold text-gray-600">#</th>
+                        <th class="px-4 py-2 text-left text-xs font-semibold text-gray-600">Project Name</th>
+                        <th class="px-4 py-2 text-left text-xs font-semibold text-gray-600">Contract</th>
+                        <th class="px-4 py-2 text-right text-xs font-semibold text-gray-600">Revenue</th>
+                        <th class="px-4 py-2 text-right text-xs font-semibold text-gray-600">Expenses</th>
+                        <th class="px-4 py-2 text-right text-xs font-semibold text-gray-600">Profit</th>
+                        <th class="px-4 py-2 text-right text-xs font-semibold text-gray-600">Margin</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for project in stats.top_projects[:10] %}
+                    <tr class="hover:bg-white transition-colors duration-200 cursor-pointer" onclick="window.location.href=`{{ url_for('view_project', project_id=project.id) }}`">
+                        <td class="px-4 py-2 text-sm text-gray-500">{{ loop.index }}</td>
+                        <td class="px-4 py-2 text-sm font-medium text-gray-800">{{ project.project_name }}</td>
+                        <td class="px-4 py-2 text-sm text-gray-600">{{ project.contract_number if project.contract_number else '—' }}</td>
+                        <td class="px-4 py-2 text-sm text-right text-green-600">{{ format_currency(project.revenue|default(0)) }}</td>
+                        <td class="px-4 py-2 text-sm text-right text-red-600">{{ format_currency(project.expenses|default(0)) }}</td>
+                        <td class="px-4 py-2 text-sm text-right font-bold text-blue-600">{{ format_currency(project.profit) }}</td>
+                        <td class="px-4 py-2 text-sm text-right">
+                            <span class="px-2 py-1 text-xs rounded-full {% if project.profit_margin|default(0) >= 0 %}bg-green-100 text-green-700{% else %}bg-red-100 text-red-700{% endif %}">
+                                {{ "%.1f"|format(project.profit_margin|default(0)) }}%
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- ============ ORIGINAL FINANCIAL SUMMARY CARDS (KEPT INTACT) ============ -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 pt-2">
+        <div class="bg-green-50 p-6 rounded-xl text-center hover:shadow-lg transition-all duration-300">
+            <div class="w-12 h-12 bg-gradient-to-br from-green-400 to-green-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-md">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <p class="text-sm text-gray-500 uppercase tracking-wide">Total Revenue</p>
+            <p class="text-2xl font-bold text-green-600 mt-1">{{ format_currency(financial_summary.total_revenue) }}</p>
+            <p class="text-xs text-gray-400 mt-1">{{ financial_summary.revenue_count }} transactions</p>
+        </div>
+        
+        <div class="bg-red-50 p-6 rounded-xl text-center hover:shadow-lg transition-all duration-300">
+            <div class="w-12 h-12 bg-gradient-to-br from-red-400 to-red-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-md">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+            </div>
+            <p class="text-sm text-gray-500 uppercase tracking-wide">Total Expenses</p>
+            <p class="text-2xl font-bold text-red-600 mt-1">{{ format_currency(financial_summary.total_expense) }}</p>
+            <p class="text-xs text-gray-400 mt-1">{{ financial_summary.expense_count }} transactions</p>
+        </div>
+        
+        <div class="bg-blue-50 p-6 rounded-xl text-center hover:shadow-lg transition-all duration-300">
+            <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-3 shadow-md">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                </svg>
+            </div>
+            <p class="text-sm text-gray-500 uppercase tracking-wide">Net Profit</p>
+            <p class="text-2xl font-bold text-blue-600 mt-1">{{ format_currency(financial_summary.net_profit) }}</p>
+            <p class="text-xs text-gray-400 mt-1">Margin: {{ "%.2f"|format(financial_summary.profit_margin) }}%</p>
+        </div>
+    </div>
+    
+    <!-- ============ ORIGINAL REVENUE AND EXPENSES BREAKDOWN (KEPT INTACT) ============ -->
+    <div class="p-6 pt-0">
+        <div class="bg-gray-50 rounded-xl overflow-hidden">
+            <div class="px-4 py-3 border-b bg-gradient-to-r from-gray-100 to-gray-50">
+                <h3 class="font-bold text-gray-800 flex items-center gap-2">
+                    <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                    </svg>
+                    Financial Breakdown
+                </h3>
+            </div>
+            
+            <!-- Revenue Table -->
+            <div class="border-b">
+                <div class="px-4 py-2 bg-green-50">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span class="font-semibold text-green-700">Revenue by Payment Method</span>
+                    </div>
+                </div>
+                <div class="divide-y divide-gray-200">
+                    {% for method in financial_summary.revenue_by_method %}
+                    <div class="flex justify-between items-center p-3 hover:bg-gray-50 transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 rounded-full bg-green-500"></div>
+                            <span class="text-sm text-gray-700">{{ method.payment_method|replace('_', ' ')|title }}</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-32 bg-gray-200 rounded-full h-2 overflow-hidden">
+                                <div class="h-full bg-green-500 rounded-full" style="width: '{{ (method.total / financial_summary.total_revenue * 100) if financial_summary.total_revenue > 0 else 0 }}%'"></div>
+                            </div>
+                            <span class="text-sm font-semibold text-green-600 min-w-[100px] text-right">{{ format_currency(method.total) }}</span>
+                            <span class="text-xs text-gray-400 w-16 text-right">{{ "%.1f"|format((method.total / financial_summary.total_revenue * 100) if financial_summary.total_revenue > 0 else 0) }}%</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="flex justify-between items-center p-3 bg-green-50 font-bold">
+                        <span class="text-sm">Total Revenue</span>
+                        <div class="flex items-center gap-4">
+                            <div class="w-32"></div>
+                            <span class="text-sm font-bold text-green-600 min-w-[100px] text-right">{{ format_currency(financial_summary.total_revenue) }}</span>
+                            <span class="text-xs text-green-600 w-16 text-right">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Expenses Table -->
+            <div class="pt-2">
+                <div class="px-4 py-2 bg-red-50">
+                    <div class="flex items-center gap-2">
+                        <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l5 5a2 2 0 01.586 1.414V19a2 2 0 01-2 2H7a2 2 0 01-2-2V5a2 2 0 012-2z"></path>
+                        </svg>
+                        <span class="font-semibold text-red-700">Expenses by Category</span>
+                    </div>
+                </div>
+                <div class="divide-y divide-gray-200">
+                    {% for category in financial_summary.expense_by_category %}
+                    <div class="flex justify-between items-center p-3 hover:bg-gray-50 transition-colors duration-200">
+                        <div class="flex items-center gap-3">
+                            <div class="w-2 h-2 rounded-full bg-red-500"></div>
+                            <span class="text-sm text-gray-700">{{ category.category|title }}</span>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="w-32 bg-gray-200 rounded-full h-2 overflow-hidden">
+                                <div class="h-full bg-red-500 rounded-full" style="width: '{{ (category.total / financial_summary.total_expense * 100) if financial_summary.total_expense > 0 else 0 }}%'"></div>
+                            </div>
+                            <span class="text-sm font-semibold text-red-600 min-w-[100px] text-right">{{ format_currency(category.total) }}</span>
+                            <span class="text-xs text-gray-400 w-16 text-right">{{ "%.1f"|format((category.total / financial_summary.total_expense * 100) if financial_summary.total_expense > 0 else 0) }}%</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <div class="flex justify-between items-center p-3 bg-red-50 font-bold">
+                        <span class="text-sm">Total Expenses</span>
+                        <div class="flex items-center gap-4">
+                            <div class="w-32"></div>
+                            <span class="text-sm font-bold text-red-600 min-w-[100px] text-right">{{ format_currency(financial_summary.total_expense) }}</span>
+                            <span class="text-xs text-red-600 w-16 text-right">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Profit Summary Row -->
+    <div class="mx-6 mb-6 p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-xl">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-purple-500 to-blue-500 rounded-lg flex items-center justify-center shadow-md">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                    </svg>
+                </div>
+                <div>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide">Bottom Line</p>
+                    <p class="text-sm font-semibold text-gray-700">Revenue - Expenses = Profit</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-6">
+                <div class="text-right">
+                    <p class="text-xs text-gray-500">Revenue</p>
+                    <p class="text-lg font-bold text-green-600">{{ format_currency(financial_summary.total_revenue) }}</p>
+                </div>
+                <div class="text-xl text-gray-400">−</div>
+                <div class="text-right">
+                    <p class="text-xs text-gray-500">Expenses</p>
+                    <p class="text-lg font-bold text-red-600">{{ format_currency(financial_summary.total_expense) }}</p>
+                </div>
+                <div class="text-xl text-gray-400">=</div>
+                <div class="text-right">
+                    <p class="text-xs text-gray-500">Net Profit</p>
+                    <p class="text-xl font-bold text-blue-600">{{ format_currency(financial_summary.net_profit) }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

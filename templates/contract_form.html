@@ -1,0 +1,362 @@
+{% extends "base.html" %}
+
+{% block title %}{% if contract %}Contract Details{% else %}New Contract{% endif %} - Contract Manager Pro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header Section -->
+    <div class="mb-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div>
+                <a href="{{ url_for('list_contracts') }}" class="text-purple-600 hover:text-purple-700 inline-flex items-center gap-2 transition-all duration-300 hover:translate-x-[-4px]">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                    </svg>
+                    Back to All Contracts
+                </a>
+                <h1 class="text-4xl font-bold gradient-text mt-2">
+                    {% if contract %}
+                        {% if is_view %}Contract Details{% else %}Edit Contract{% endif %}
+                    {% else %}
+                        Create New Contract
+                    {% endif %}
+                </h1>
+                <p class="text-gray-600 mt-1">
+                    {% if contract %}
+                        Manage contract information and associated projects
+                    {% else %}
+                        Fill in the details to create a new contract agreement
+                    {% endif %}
+                </p>
+            </div>
+            {% if contract and not is_view %}
+            <div class="mt-4 md:mt-0">
+                <a href="{{ url_for('view_contract', contract_id=contract.id) }}" class="text-gray-500 hover:text-gray-700 inline-flex items-center gap-2 transition-all duration-300">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                    Cancel Edit
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Contract Form Card -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden mb-8">
+        <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+            <h2 class="text-xl font-bold text-gray-800">Contract Information</h2>
+            <p class="text-sm text-gray-500 mt-1">Basic agreement details and client information</p>
+        </div>
+        
+        <div class="p-6">
+            <form method="POST" action="{% if contract and not is_view %}{{ url_for('edit_contract', contract_id=contract.id) }}{% else %}{{ url_for('create_contract') }}{% endif %}">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Contract Number (Auto-generated) -->
+                    <div class="md:col-span-2 bg-gradient-to-r from-gray-50 to-white rounded-xl p-4">
+                        <label class="block text-gray-700 font-semibold mb-2">Contract Number</label>
+                        {% if contract %}
+                            <div class="text-lg font-mono font-bold text-purple-600">{{ contract.contract_number }}</div>
+                        {% else %}
+                            <div class="text-lg font-mono font-bold text-purple-600">Auto-generated on save</div>
+                        {% endif %}
+                        <p class="text-xs text-gray-500 mt-1">Unique identifier for this contract</p>
+                    </div>
+                    
+                    <!-- Client Name -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            Client Name <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text" name="client_name" required 
+                               value="{{ contract.client_name if contract else '' }}"
+                               {% if is_view %}disabled{% endif %}
+                               class="form-input w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                    </div>
+                    
+                    <!-- Client Email -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Client Email</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                            <input type="email" name="client_email" 
+                                   value="{{ contract.client_email if contract else '' }}"
+                                   {% if is_view %}disabled{% endif %}
+                                   class="form-input w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                        </div>
+                    </div>
+                    
+                    <!-- Client Phone -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Client Phone</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path>
+                                </svg>
+                            </div>
+                            <input type="text" name="client_phone" 
+                                   value="{{ contract.client_phone if contract else '' }}"
+                                   {% if is_view %}disabled{% endif %}
+                                   class="form-input w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                        </div>
+                    </div>
+                    
+                    <!-- Contract Value -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Contract Value</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <span class="text-gray-400 font-semibold">$</span>
+                            </div>
+                            <input type="number" step="0.01" name="contract_value" 
+                                   value="{{ contract.contract_value if contract else '0' }}"
+                                   {% if is_view %}disabled{% endif %}
+                                   class="form-input w-full pl-8 pr-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                        </div>
+                    </div>
+                    
+                    <!-- Status -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">Status</label>
+                        <select name="status" {% if is_view %}disabled{% endif %} class="form-select w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                            {% for status in contract_statuses %}
+                            <option value="{{ status.name }}" {% if contract and contract.status == status.name %}selected{% endif %}>
+                                {{ status.name|capitalize }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <!-- Start Date -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">
+                            Start Date <span class="text-red-500">*</span>
+                        </label>
+                        <input type="date" name="start_date" required 
+                               value="{{ contract.start_date if contract else '' }}"
+                               {% if is_view %}disabled{% endif %}
+                               class="form-input w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                    </div>
+                    
+                    <!-- End Date -->
+                    <div>
+                        <label class="block text-gray-700 font-semibold mb-2">End Date</label>
+                        <input type="date" name="end_date" 
+                               value="{{ contract.end_date if contract else '' }}"
+                               {% if is_view %}disabled{% endif %}
+                               class="form-input w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}">
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="md:col-span-2">
+                        <label class="block text-gray-700 font-semibold mb-2">Description</label>
+                        <textarea name="description" rows="4" 
+                                  {% if is_view %}disabled{% endif %}
+                                  class="form-textarea w-full px-4 py-2 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition-all duration-200 {% if is_view %}bg-gray-50{% endif %}"
+                                  placeholder="Enter contract description, scope of work, or special terms...">{{ contract.description if contract else '' }}</textarea>
+                    </div>
+                </div>
+                
+                <!-- Form Actions -->
+                {% if not is_view %}
+                <div class="mt-8 flex flex-col sm:flex-row gap-3">
+                    <button type="submit" class="btn-gradient inline-flex items-center justify-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                        {% if contract %}Update Contract{% else %}Create Contract{% endif %}
+                    </button>
+                    <a href="{{ url_for('list_contracts') }}" class="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition-all duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                        Cancel
+                    </a>
+                </div>
+                {% else %}
+                <div class="mt-8">
+                    <a href="{{ url_for('edit_contract', contract_id=contract.id) }}" class="btn-gradient inline-flex items-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                        </svg>
+                        Edit Contract
+                    </a>
+                </div>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+
+    <!-- Projects Section (only visible when viewing a contract) -->
+    {% if contract and not is_edit %}
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="px-6 py-4 border-b bg-gradient-to-r from-gray-50 to-white">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h2 class="text-xl font-bold text-gray-800">Associated Projects</h2>
+                    <p class="text-sm text-gray-500 mt-1">Projects under this contract agreement</p>
+                </div>
+                {% if current_user.role in ['admin', 'manager'] and (current_user.role == 'admin' or contract.user_id == current_user.id) %}
+                <a href="{{ url_for('create_project', contract_id=contract.id) }}" class="btn-gradient inline-flex items-center px-4 py-2 rounded-xl text-white font-semibold text-sm shadow-lg hover:shadow-xl transition-all duration-300">
+                    <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                    </svg>
+                    New Project
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="p-6">
+            {% if projects and projects|length > 0 %}
+                <div class="grid grid-cols-1 gap-4">
+                    {% for project in projects %}
+                    <div class="group bg-gray-50 rounded-xl p-5 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 transition-all duration-300">
+                        <div class="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-2">
+                                    <div class="w-2 h-2 rounded-full 
+                                        {% if project.status == 'in_progress' %}bg-blue-500
+                                        {% elif project.status == 'completed' %}bg-green-500
+                                        {% elif project.status == 'planning' %}bg-yellow-500
+                                        {% else %}bg-gray-500{% endif %}">
+                                    </div>
+                                    <h3 class="font-bold text-lg text-gray-800">{{ project.project_name }}</h3>
+                                </div>
+                                <p class="text-sm text-gray-600 mb-3">{{ project.description or 'No description provided' }}</p>
+                                <div class="flex flex-wrap gap-4 text-sm">
+                                    <span class="inline-flex items-center gap-1 text-gray-600">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                        </svg>
+                                        Planned: {{ format_currency(project.planned_budget) }}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 text-gray-600">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                        </svg>
+                                        Actual: {{ format_currency(project.actual_budget) }}
+                                    </span>
+                                    <span class="inline-flex items-center gap-1 {% if project.total_revenue - project.total_expense >= 0 %}text-green-600{% else %}text-red-600{% endif %} font-semibold">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path>
+                                        </svg>
+                                        Profit: {{ format_currency(project.total_revenue - project.total_expense) }}
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <span class="status-badge px-3 py-1 text-xs font-semibold rounded-full 
+                                    {% if project.status == 'in_progress' %}status-active
+                                    {% elif project.status == 'completed' %}status-completed
+                                    {% elif project.status == 'planning' %}status-draft
+                                    {% else %}status-default{% endif %}">
+                                    {{ project.status|replace('_', ' ')|upper }}
+                                </span>
+                                <a href="{{ url_for('view_project', project_id=project.id) }}" 
+                                   class="text-purple-600 hover:text-purple-700 text-sm font-medium inline-flex items-center gap-1 transition-all duration-300 hover:gap-2">
+                                    View Details
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-12">
+                    <div class="w-20 h-20 mx-auto bg-gradient-to-br from-gray-100 to-gray-200 rounded-full flex items-center justify-center mb-4">
+                        <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                    </div>
+                    <p class="text-gray-500 mb-4">No projects created yet</p>
+                    {% if current_user.role in ['admin', 'manager'] and (current_user.role == 'admin' or contract.user_id == current_user.id) %}
+                    <a href="{{ url_for('create_project', contract_id=contract.id) }}" class="text-purple-600 hover:text-purple-700 font-medium inline-flex items-center gap-1">
+                        Create your first project
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+                        </svg>
+                    </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+    
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .gradient-text {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+    }
+    
+    .btn-gradient {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        transition: all 0.3s ease;
+    }
+    
+    .btn-gradient:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.4);
+    }
+    
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+        outline: none;
+    }
+    
+    /* Status Badge Styles */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 600;
+        letter-spacing: 0.025em;
+    }
+    
+    .status-active {
+        background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        color: #065f46;
+    }
+    
+    .status-completed {
+        background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+        color: #1e40af;
+    }
+    
+    .status-draft {
+        background: linear-gradient(135deg, #fed7aa 0%, #fde68a 100%);
+        color: #92400e;
+    }
+    
+    .status-default {
+        background: #f3f4f6;
+        color: #4b5563;
+    }
+</style>
+{% endblock %}

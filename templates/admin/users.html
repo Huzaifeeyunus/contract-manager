@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}User Management - Contract Manager Pro{% endblock %}
+
+{% block content %}
+<div class="fade-in">
+    <!-- Header Section -->
+    <div class="mb-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div>
+                <h1 class="text-4xl font-bold gradient-text">User Management</h1>
+                <p class="text-gray-600 mt-1">Manage system users, roles, and permissions</p>
+            </div>
+            <div class="mt-4 md:mt-0">
+                <a href="{{ url_for('admin_create_user') }}" class="btn-gradient inline-flex items-center px-6 py-3 rounded-xl text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-300">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
+                    </svg>
+                    Add New User
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gradient-to-r from-gray-50 to-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">User</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Contact</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Role</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Department</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Joined</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for user in users %}
+                    <tr class="table-row-hover transition-all duration-200">
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-3">
+                                {% if user.profile_picture %}
+                                <img src="{{ user.profile_picture }}" class="w-10 h-10 rounded-full object-cover">
+                                {% else %}
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white font-bold shadow-md">
+                                    {{ (user.first_name or user.username)[0]|upper }}
+                                </div>
+                                {% endif %}
+                                <div>
+                                    <div class="font-semibold text-gray-900">
+                                        {{ user.first_name or '' }} {{ user.last_name or '' }}
+                                        <span class="text-sm text-gray-500">(@{{ user.username }})</span>
+                                    </div>
+                                    <div class="text-xs text-gray-500">ID: #{{ user.id }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-600">{{ user.email }}</div>
+                            <div class="text-xs text-gray-400">{{ user.phone or 'No phone' }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <form method="POST" action="{{ url_for('admin_update_user_role', user_id=user.id) }}" class="inline-block">
+                                <select name="role" onchange="this.form.submit()" class="role-select px-3 py-1 text-sm font-semibold rounded-full border-0 cursor-pointer
+                                    {% if user.role == 'admin' %}bg-red-100 text-red-700
+                                    {% elif user.role == 'manager' %}bg-blue-100 text-blue-700
+                                    {% else %}bg-gray-100 text-gray-700{% endif %}">
+                                    <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+                                    <option value="manager" {% if user.role == 'manager' %}selected{% endif %}>Manager</option>
+                                    <option value="viewer" {% if user.role == 'viewer' %}selected{% endif %}>Viewer</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td class="px-6 py-4">
+                            <span class="text-sm text-gray-600">{{ user.department or '—' }}</span>
+                        </td>
+                        <td class="px-6 py-4">
+                            {% if user.is_active %}
+                            <span class="status-badge status-active px-3 py-1 text-xs font-semibold rounded-full">
+                                <span class="w-2 h-2 rounded-full bg-green-500 inline-block mr-1"></span>
+                                Active
+                            </span>
+                            {% else %}
+                            <span class="status-badge status-inactive px-3 py-1 text-xs font-semibold rounded-full">
+                                <span class="w-2 h-2 rounded-full bg-gray-500 inline-block mr-1"></span>
+                                Inactive
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="text-sm text-gray-600">{{ format_date(user.created_at) }}</div>
+                        </td>
+                        <td class="px-6 py-4">
+                            <div class="flex items-center gap-2">
+                                <a href="{{ url_for('admin_edit_user', user_id=user.id) }}" class="text-blue-600 hover:text-blue-700" title="Edit User">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                                    </svg>
+                                </a>
+                                {% if user.id != current_user.id %}
+                                <form method="POST" action="{{ url_for('admin_delete_user', user_id=user.id) }}" 
+                                      onsubmit="return confirm('⚠️ Delete user {{ user.username }}? This will remove all their data. Cannot be undone!');" class="inline">
+                                    <button type="submit" class="text-red-600 hover:text-red-700" title="Delete User">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+                                        </svg>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .fade-in { animation: fadeIn 0.5s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    .gradient-text { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .btn-gradient { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); transition: all 0.3s ease; }
+    .btn-gradient:hover { transform: translateY(-2px); box-shadow: 0 10px 20px -5px rgba(102, 126, 234, 0.4); }
+    .table-row-hover:hover { background: linear-gradient(90deg, #f8f9ff 0%, #ffffff 100%); }
+    .status-active { background: #d1fae5; color: #065f46; }
+    .status-inactive { background: #f3f4f6; color: #4b5563; }
+</style>
+{% endblock %}

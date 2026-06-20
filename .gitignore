@@ -1,0 +1,12 @@
+# Virtual environment folder names
+venv/
+.venv/
+env/
+
+# Python bytecode cache
+__pycache__/
+*.pyc
+
+# Environment variables / secrets
+.env
+instance/
